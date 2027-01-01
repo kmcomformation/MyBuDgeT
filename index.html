@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MYBUDGET</title>
+<meta name="theme-color" content="#0e1f3d">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--n:#0e1f3d;--g:#12805c;--r:#c0392b;--o:#b86e00;--bg:#eef1f6;--l:#e1e6ee;--m:#5d6b82;--rail:224px}
 *{box-sizing:border-box;margin:0}
@@ -82,6 +84,36 @@ svg.ch{font-size:14px}
 .vl{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.tools{display:flex;gap:4px;order:1}
+.tools .ib{margin:0;width:34px;height:34px}
+.tools .off{opacity:.45}
+.chip{font-size:12px;color:var(--m);border:1px dashed var(--l);border-radius:20px;padding:3px 10px}
+body.nok .kpis,body.nof .bar [data-f],body.nof .bar .dt{display:none}
+#ov{background:#0e1f3d66}
+#box{width:min(460px,100%);padding:14px 16px}
+#box .head{cursor:move;touch-action:none;user-select:none;border-bottom:1px solid var(--l);padding-bottom:8px;margin-bottom:6px}
+#box .head h3{margin:0}
+#box form{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:start}
+#box form>div{min-width:0}
+#box form>#err,#box form>.acts,#box form>p{grid-column:1/-1}
+#box label{margin:6px 0 2px;font-size:12px}
+#box input,#box select{padding:6px 8px;min-width:0}
+#err{margin:4px 0;min-height:18px}
+details{background:#fff;border:1px solid var(--l);border-radius:12px;padding:10px 14px;margin-bottom:8px;max-width:820px}
+summary{font-weight:700;cursor:pointer}
+details li{margin:5px 0}
+details ul{padding-left:18px;margin-top:6px}
+body.dark{--n:#e8eef8;--bg:#0a1120;--l:#293754;--m:#9dabc4;color-scheme:dark}
+body.dark .card,body.dark .tw,body.dark #box,body.dark input,body.dark select,body.dark .btn.s,body.dark details{background:#131d33}
+body.dark th,body.dark #toast,body.dark #tip{background:#213154;color:#fff}
+body.dark tbody tr:nth-child(even){background:#17233d}
+body.dark tbody tr:hover{background:#1c3040}
+body.dark .note{background:#3a2f14}
+body.dark .ib{background:#223150}
+body.dark .ib.e{background:#123a2d;color:#4fd1a1}
+body.dark .ib.x{background:#432127;color:#ff8f86}
+body.dark .pos{color:#4fd1a1}body.dark .neg{color:#ff8f86}body.dark .warn{color:#f0b255}
+body.dark .hb .prog i{background:#5b8def!important}
 </style>
 </head>
 <body>
@@ -198,7 +230,7 @@ function chart(labels,bars,lines,hl){
   const max=Math.max(0,...all)*1.12,min=Math.min(0,...all),span=max-min||1,W=460,H=180,L=44,w=(W-L)/labels.length;
   const y=v=>12+(max-v)/span*H,x=i=>L+w*(i+.5),k=v=>Math.round(v/1000)+'k';
   const tip=(se,v,i)=>`data-tip="${esc(se.n+' · '+labels[i]+' : '+money(v))}"`;
-  let s=[0,.25,.5,.75,1].map(f=>{const v=min+span*f;return`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e1e6ee" stroke-dasharray="3 3"/><text x="0" y="${y(v)+4}">${k(v)}</text>`}).join('');
+  let s=[0,.25,.5,.75,1].map(f=>{const v=min+span*f;return`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--l)" stroke-dasharray="3 3"/><text x="0" y="${y(v)+4}">${k(v)}</text>`}).join('');
   if(hl)s+=`<rect x="${L+w*(hl[0]-1)}" y="6" width="${w*(hl[1]-hl[0]+1)}" height="${H+8}" rx="5" fill="#12805c" opacity=".09"/>`;
   bars.forEach((se,j)=>{const bw=w*.72/bars.length,id='g'+(++gid);
     s+=`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${se.c}"/><stop offset="1" stop-color="${se.c}" stop-opacity=".45"/></linearGradient>`;
@@ -228,20 +260,34 @@ const sel=(key,list)=>`<select data-f="${key}" aria-label="${key}">${opts(list,u
 const months=MOIS.map((m,i)=>[i+1,m]);
 const allMonths=()=>[[0,'Tous les mois'],...months],allYears=()=>[[0,'Toutes les années'],...years()];
 
+/* ===== Guide ===== */
+const GUIDE=[
+['1. Bien démarrer',['L’application s’ouvre avec des <b>données fictives</b>. Avant un usage réel : <b>Données → Tout effacer</b>.','<b>Trésorerie → Soldes de départ</b> : saisissez l’argent détenu en espèces, sur Mobile Money et en banque.','<b>Liste</b> : vérifiez vos catégories, puis saisissez vos opérations.','Les montants sont en francs comoriens, affichés sans symbole.']],
+['2. Boutons et navigation',['La barre de gauche ouvre chaque section. Sur tablette et mobile, ☰ affiche les noms.','Icône barres : masquer ou afficher les KPI. Icône entonnoir : masquer ou afficher les filtres. Les filtres masqués restent appliqués et sont rappelés à côté du titre.','Icône lune ou soleil : mode sombre ou clair.','Une fenêtre de saisie se déplace en faisant glisser son titre. Elle se ferme avec ✕, Annuler, Échap ou un clic à l’extérieur.']],
+['3. Dashboard',['Filtrez par mois et par année, ou affichez tout.','<b>Épargne</b> = revenus − dépenses. <b>Taux ép.</b> = épargne / revenus.','<b>Écart</b> = budget des dépenses − dépenses réalisées dans les catégories budgétées. Les dépenses hors budget sont indiquées en bas.','Touchez ou survolez un point ou une barre pour lire sa valeur.']],
+['4. Liste des catégories',['Chaque catégorie est un Revenu ou une Dépense.','Une catégorie déjà utilisée ne peut pas être supprimée : passez-la en <b>Inactif</b>. Elle apparaît barrée et n’est plus proposée dans les nouvelles saisies.']],
+['5. Transactions',['<b>+ Ajouter</b> : date, type, catégorie, montant et mode de paiement.','<b>Transfert</b> : argent déplacé entre deux comptes (retrait, dépôt). Ce n’est ni un revenu ni une dépense. Saisissez les frais à part, en dépense.','Recherchez, filtrez, triez. <b>Exporter CSV</b> exporte la liste filtrée.','Icônes : œil (détails), crayon (modifier), corbeille (supprimer).']],
+['6. Trésorerie',['Solde de chaque compte, entrées, sorties et solde à la fin de chaque mois.','Un solde négatif signale souvent un transfert ou un solde de départ oublié.']],
+['7. Budget',['Un seul montant prévu par catégorie et par mois, en revenu (Salaire, Activité ou aide, Autres revenus) ou en dépense. Le réalisé est calculé automatiquement.','Dépenses : MAXIMISER (moins de 80 %), À SURVEILLER (80 à 100 %), DÉPASSÉ (plus de 100 %).','Revenus : FAIBLE (moins de 80 %), EN COURS (80 à moins de 100 %), ATTEINT (100 % ou plus).']],
+['8. Analyse',['Choisissez un mois, un trimestre ou une année. Comparez avec la période précédente et suivez le solde.']],
+['9. Sauvegarde',['Les données restent dans ce navigateur, sur cet appareil. Vider les données du navigateur les efface.','Faites souvent <b>Données → Exporter JSON</b> et gardez le fichier ailleurs. <b>Importer JSON</b> remplace toutes les données actuelles.']],
+['10. Installation',['Possible seulement depuis une adresse https. Elle est proposée au premier lancement et le bouton <b>Installer</b> reste dans la barre.','Sur iPhone ou iPad : Partager, puis Sur l’écran d’accueil.','Avant de désinstaller, exportez vos données : la désinstallation peut les effacer.']]];
+
 /* ===== Vues ===== */
 const now=new Date();
 const ui={page:'dash',m:now.getMonth()+1,y:now.getFullYear(),per:'0',ty:new Date().getFullYear(),acc:'',ay:now.getFullYear(),q:'',ftype:'',fcat:'',from:'',to:'',sort:'date-d',p:1,cq:'',ctype:''};
 const range=p=>p==='0'?[1,12]:p[0]==='T'?[p[1]*3-2,+p[1]*3]:[+p,+p];
 const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const PAGES={dash:[ic('M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'),'Dashboard'],list:[ic('M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1'),'Liste'],tx:[ic('M7 7h13l-4-4M17 17H4l4 4'),'Transaction'],tres:[ic('M3 7h18v13H3zM3 7l13-4v4M16 13h2'),'Trésorerie'],bud:[ic('M12 3a9 9 0 1 0 9 9h-9z'),'Budget'],ana:[ic('M4 20V4M4 20h16M7 15l4-5 3 3 5-6'),'Analyse']};
+const PAGES={dash:[ic('M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'),'Dashboard'],list:[ic('M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1'),'Liste'],tx:[ic('M7 7h13l-4-4M17 17H4l4 4'),'Transaction'],tres:[ic('M3 7h18v13H3zM3 7l13-4v4M16 13h2'),'Trésorerie'],bud:[ic('M12 3a9 9 0 1 0 9 9h-9z'),'Budget'],ana:[ic('M4 20V4M4 20h16M7 15l4-5 3 3 5-6'),'Analyse'],guide:[ic('M12 3a9 9 0 1 0 .01 0M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01'),'Guide']};
 const head=(t,x='')=>`<div class="bar"><h2>${t}</h2>${x}</div>`;
 const views={
+guide(){return head('Guide d’utilisation')+GUIDE.map(([t,l],i)=>`<details${i?'':' open'}><summary>${t}</summary><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')},
 dash(){
   const m=+ui.m,y=+ui.y,s=stats(y,m||1,m||12),Y=yearStats(y),L=Y.map(x=>x.l),hl=y&&m?[m,m]:null,t=y?y:'par année';
   const v=f=>Y.map(f);
   return head('Dashboard',sel('m',allMonths())+sel('y',allYears())+'<button class="btn" data-a="add" data-k="tx">+ Opération</button>')
   +row(kpi('Trésorerie',money(s.bal),sign(s.bal)),kpi('Revenus',money(s.rev),'pos'),kpi('Dépenses',money(s.dep),'neg'),kpi('Épargne',money(s.sav),sign(s.sav)),kpi('Taux ép.',s.rate===null?'—':s.rate.toFixed(1)+' %'),kpi('Budget dép.',money(s.plan)),kpi('Réalisé',money(s.done)),kpi('Écart',money(s.gap),sign(s.gap)))
-  +`<div class="grid">${box('Revenus et dépenses '+t,chart(L,[{n:'Revenus',c:'#12805c',v:v(x=>x.rev)},{n:'Dépenses',c:'#e0574a',v:v(x=>x.dep)}],[{n:'Épargne',c:'#0e1f3d',v:v(x=>x.f?null:x.sav)}],hl))}${box('Budget des dépenses : prévu et réalisé '+t,chart(L,[{n:'Prévu',c:'#3b6fb6',v:v(x=>x.plan)}],[{n:'Réalisé',c:'#e08a00',v:v(x=>x.f?null:x.done)}],hl))}${box('Trésorerie '+t,chart(L,[],[{n:'Solde',c:'#12805c',v:v(x=>x.f?null:x.bal)}],hl))}${box('Dépenses par catégorie',hbars(byCat(s.tx)))}</div>`
+  +`<div class="grid">${box('Revenus et dépenses '+t,chart(L,[{n:'Revenus',c:'#12805c',v:v(x=>x.rev)},{n:'Dépenses',c:'#e0574a',v:v(x=>x.dep)}],[{n:'Épargne',c:'#8b6cf0',v:v(x=>x.f?null:x.sav)}],hl))}${box('Budget des dépenses : prévu et réalisé '+t,chart(L,[{n:'Prévu',c:'#3b6fb6',v:v(x=>x.plan)}],[{n:'Réalisé',c:'#e08a00',v:v(x=>x.f?null:x.done)}],hl))}${box('Trésorerie '+t,chart(L,[],[{n:'Solde',c:'#12805c',v:v(x=>x.f?null:x.bal)}],hl))}${box('Dépenses par catégorie',hbars(byCat(s.tx)))}</div>`
   +(s.off?`<small>Dépenses hors budget, non comptées dans l’écart : ${money(s.off)}</small>`:'');
 },
 tres(){
@@ -265,7 +311,7 @@ list(){
 tx(){
   const l=filtered(),per=10,n=Math.max(1,Math.ceil(l.length/per));ui.p=Math.min(ui.p,n);
   return head('Transactions','<button class="btn s" data-a="csv">Exporter CSV</button><button class="btn" data-a="add" data-k="tx">Ajouter</button>')
-  +`<div class="bar"><input data-f="q" placeholder="Rechercher" value="${esc(ui.q)}">Du <input type="date" data-f="from" value="${ui.from}">au <input type="date" data-f="to" value="${ui.to}">${sel('ftype',[['','Tous les types'],...Object.entries(OPS)])}${sel('fcat',[['','Toutes catégories'],...db.cats.map(c=>[c.id,c.name])])}${sel('sort',[['date-d','Plus récentes'],['date-a','Plus anciennes'],['amt-d','Montant décroissant'],['amt-a','Montant croissant']])}</div>`
+  +`<div class="bar"><input data-f="q" placeholder="Rechercher" value="${esc(ui.q)}"><span class="dt">Du</span><input type="date" data-f="from" value="${ui.from}"><span class="dt">au</span><input type="date" data-f="to" value="${ui.to}">${sel('ftype',[['','Tous les types'],...Object.entries(OPS)])}${sel('fcat',[['','Toutes catégories'],...db.cats.map(c=>[c.id,c.name])])}${sel('sort',[['date-d','Plus récentes'],['date-a','Plus anciennes'],['amt-d','Montant décroissant'],['amt-a','Montant croissant']])}</div>`
   +row(kpi('Revenus filtrés',money(sum(l.filter(t=>t.type==='R'))),'pos'),kpi('Dépenses filtrées',money(sum(l.filter(t=>t.type==='D'))),'neg'))
   +table(['Date','Type','Catégorie','Description','Mode','Montant','Actions'],l.slice((ui.p-1)*per,ui.p*per).map(t=>[t.date.split('-').reverse().join('/'),OPS[t.type],t.type==='T'?esc(catName(t)):catHtml(t.cat),esc(t.desc)||'—',t.mode,`<b class="${t.type==='R'?'pos':t.type==='D'?'neg':''}">${money(t.amt)}</b>`,acts('tx',t.id,true)]),'Aucune transaction ne correspond.')
   +`<div class="acts"><button class="btn s" data-a="page" data-d="-1"${ui.p<2?' disabled':''}>Précédent</button><span>Page ${ui.p} / ${n}</span><button class="btn s" data-a="page" data-d="1"${ui.p>=n?' disabled':''}>Suivant</button></div>`;
@@ -291,7 +337,7 @@ ana(){
   +row(kpi('Solde',money(s.bal),sign(s.bal)),kpi('Taux d’épargne',s.rate===null?'—':s.rate.toFixed(1)+' %'),kpi('Plus grosse dépense',top?esc(top[0])+' · '+money(top[1]):'—'),kpi('Écart budget',money(s.gap),sign(s.gap)))
   +table(['Indicateur','Période','Précédente','Variation'],cmp,'')
   +table([y?'Mois':'Année','Revenus','Dépenses','Épargne','Solde'],det,'Aucune donnée.')
-  +`<div class="grid">${box('Revenus, dépenses et solde',chart(L,[{n:'Revenus',c:'#12805c',v:Y.map(x=>x.rev)},{n:'Dépenses',c:'#e0574a',v:Y.map(x=>x.dep)}],[{n:'Solde',c:'#0e1f3d',v:Y.map(x=>x.f?null:x.bal)}],hl))}${box('Dépenses par catégorie',hbars(byCat(s.tx)))}</div>`;
+  +`<div class="grid">${box('Revenus, dépenses et solde',chart(L,[{n:'Revenus',c:'#12805c',v:Y.map(x=>x.rev)},{n:'Dépenses',c:'#e0574a',v:Y.map(x=>x.dep)}],[{n:'Solde',c:'#8b6cf0',v:Y.map(x=>x.f?null:x.bal)}],hl))}${box('Dépenses par catégorie',hbars(byCat(s.tx)))}</div>`;
 }};
 function filtered(){
   const q=ui.q.toLowerCase(),[k,d]=ui.sort.split('-'),dir=d==='a'?1:-1;
@@ -301,16 +347,47 @@ function filtered(){
 }
 function render(){
   $('#tip').style.display='none';
-  $('#nav').innerHTML=`<button id="burger" data-a="menu" aria-label="Ouvrir le menu">${ic('M4 6h16M4 12h16M4 18h16')}<span>Réduire</span></button><h1>MYBUDGET</h1>`+Object.entries(PAGES).map(([k,[i,n]])=>`<button data-a="go" data-k="${k}" class="${ui.page===k?'on':''}">${i}<span>${n}</span></button>`).join('')+'<button id="data" data-a="data">'+ic('M5 6c0-4 14-4 14 0v12c0 4-14 4-14 0zM5 6c0 4 14 4 14 0M5 12c0 4 14 4 14 0')+'<span>Données</span></button>';
-  $('#main').innerHTML=(locked?`<p class="note neg">${locked}</p>`:'')+views[ui.page]();
+  $('#nav').innerHTML=`<button id="burger" data-a="menu" aria-label="Ouvrir le menu">${ic('M4 6h16M4 12h16M4 18h16')}<span>Réduire</span></button><h1>MYBUDGET</h1>`+Object.entries(PAGES).map(([k,[i,n]])=>`<button data-a="go" data-k="${k}" class="${ui.page===k?'on':''}">${i}<span>${n}</span></button>`).join('')+'<button id="data" data-a="data">'+ic('M5 6c0-4 14-4 14 0v12c0 4-14 4-14 0zM5 6c0 4 14 4 14 0M5 12c0 4 14 4 14 0')+'<span>Données</span></button>'+(standalone()?'':'<button data-a="install">'+ic('M12 3v12M7 11l5 5 5-5M5 21h14')+'<span>Installer</span></button>')+'';
+  $('#main').innerHTML=(locked?`<p class="note neg">${locked}</p>`:'')+views[ui.page]();decorate();
 }
+
+/* ===== Affichage : KPI, filtres, thème ===== */
+const PREF='mybudget.affichage';
+let pref={nok:false,nof:false,dark:matchMedia('(prefers-color-scheme: dark)').matches};
+try{Object.assign(pref,JSON.parse(localStorage.getItem(PREF)))}catch(e){}
+function toggle(k){pref[k]=!pref[k];try{localStorage.setItem(PREF,JSON.stringify(pref))}catch(e){}render()}
+const tool=(k,label,path)=>`<button class="ib${pref[k]&&k!=='dark'?' off':''}" data-a="toggle" data-k="${k}" title="${label}" aria-label="${label}" aria-pressed="${pref[k]}"><svg viewBox="0 0 24 24"><path d="${path}"/></svg></button>`;
+function decorate(){
+  for(const k of['nok','nof','dark'])document.body.classList.toggle(k,pref[k]);
+  const h=$('#main h2'),f=[...document.querySelectorAll('.bar [data-f]')];
+  h.insertAdjacentHTML('afterend','<div class="tools">'
+    +($('.kpis')?tool('nok',pref.nok?'Afficher les KPI':'Masquer les KPI','M5 20V10M12 20V4M19 20v-7'):'')
+    +(f.length?tool('nof',pref.nof?'Afficher les filtres':'Masquer les filtres','M3 5h18l-7 8v6l-4-2v-4z'):'')
+    +tool('dark',pref.dark?'Mode clair':'Mode sombre',pref.dark?'M12 8a4 4 0 1 0 .01 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19':'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z')+'</div>');
+  const on=pref.nof?f.map(e=>e.tagName==='SELECT'?(e.dataset.f==='sort'?'':e.options[e.selectedIndex].text):e.value).filter(Boolean):[];
+  if(on.length)$('#main .tools').insertAdjacentHTML('afterend',`<span class="chip">${esc(on.join(' · '))}</span>`);
+}
+/* Déplacement des fenêtres */
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('#box .head')||e.target.closest('button'))return;
+  const b=$('#box'),[x,y]=(b.style.transform.match(/-?[\d.]+/g)||[0,0]).map(Number),q=b.getBoundingClientRect();
+  drag={x:e.clientX,y:e.clientY,ox:x,oy:y,q};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const lim=(v,a,b)=>Math.max(Math.min(a,b),Math.min(Math.max(a,b),v)),q=drag.q;
+  const dx=lim(e.clientX-drag.x,-q.left,innerWidth-q.right),dy=lim(e.clientY-drag.y,-q.top,innerHeight-q.bottom);
+  $('#box').style.transform=`translate(${drag.ox+dx}px,${drag.oy+dy}px)`;
+});
+for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,()=>drag=null);
 
 /* ===== Modales ===== */
 let lastFocus;
 function open(title,body){
   lastFocus=document.activeElement;
   $('#box').innerHTML=`<div class="head"><h3>${title}</h3><button class="btn s" data-a="close" aria-label="Fermer">✕</button></div>${body}`;
-  $('#ov').style.display='grid';$('#box').querySelector('input,select,button').focus();
+  $('#box').style.transform='';$('#ov').style.display='grid';$('#box').querySelector('input,select,button').focus();
 }
 function close(){$('#ov').style.display='none';lastFocus?.focus()}
 function ask(msg,yes){
@@ -319,7 +396,7 @@ function ask(msg,yes){
 }
 
 /* ===== Formulaires : catégories, transactions, budgets ===== */
-const field=(n,l,html)=>`<label for="f_${n}">${l}</label>${html}`;
+const field=(n,l,html)=>`<div><label for="f_${n}">${l}</label>${html}</div>`;
 const inp=(n,v,type='text',x='')=>`<input id="f_${n}" name="${n}" type="${type}" value="${esc(v)}" ${x}>`;
 const pick=(n,list,v)=>`<select id="f_${n}" name="${n}">${opts(list,v)}</select>`;
 const catList=(type,cur)=>db.cats.filter(c=>c.type===type&&(c.active||c.id===cur)).map(c=>[c.id,c.name]);
@@ -334,7 +411,7 @@ cats:{title:'catégorie',
     return{name,type:f.type,desc:f.desc.trim(),active:f.active==='1'};
   }},
 tx:{title:'transaction',
-  html:o=>field('date','Date *',inp('date',o.date??today(),'date'))+field('type','Type',pick('type',Object.entries(OPS),o.type??'D'))+field('cat','Catégorie *',pick('cat',catList(o.type??'D',o.cat),o.cat))+field('desc','Description',inp('desc',o.desc??''))+field('amt','Montant *',inp('amt',o.amt??'','number','min="1" step="1" inputmode="numeric"'))+field('mode','Mode de paiement',pick('mode',MODES.map(m=>[m,m]),o.mode))+field('to','Vers (transfert seulement)',pick('to',MODES.map(m=>[m,m]),o.to??'Espèces'))+field('obs','Observation',inp('obs',o.obs??'')),
+  html:o=>field('date','Date *',inp('date',o.date??today(),'date'))+field('type','Type',pick('type',Object.entries(OPS),o.type??'D'))+field('cat','Catégorie *',pick('cat',catList(o.type??'D',o.cat),o.cat))+field('desc','Description',inp('desc',o.desc??''))+field('amt','Montant *',inp('amt',o.amt??'','number','min="1" step="1" inputmode="numeric"'))+field('mode','Mode de paiement',pick('mode',MODES.map(m=>[m,m]),o.mode))+field('to','Vers (transfert seulement)',pick('to',MODES.map(m=>[m,m]),o.to??'Mobile Money'))+field('obs','Observation',inp('obs',o.obs??'')),
   read(f){
     const amt=Number(f.amt);
     if(!isDate(f.date))return'Saisissez une date valide.';
@@ -361,7 +438,7 @@ function form(kind,id,preset){
   open((id?'Modifier : ':'Ajouter : ')+F.title,`<form id="frm" novalidate>${F.html(o)}<p id="err" role="alert"></p><div class="acts"><button type="button" class="btn s" data-a="close">Annuler</button><button class="btn">Enregistrer</button></div></form>`);
   const f=$('#frm');
   if(kind==='tx'){
-    const sync=()=>{const T=f.type.value==='T';for(const[n,show]of[['cat',!T],['to',T]]){f[n].hidden=!show;f.querySelector(`[for=f_${n}]`).hidden=!show}};
+    const sync=()=>{const T=f.type.value==='T';for(const[n,show]of[['cat',!T],['to',T]]){f[n].parentNode.hidden=!show}};
     f.type.onchange=()=>{f.cat.innerHTML=opts(catList(f.type.value));sync()};sync();
   }
   f.onsubmit=e=>{
@@ -414,6 +491,8 @@ const ACTIONS={
     open('Détails',[['Date',t.date],['Type',OPS[t.type]],['Catégorie',catName(t)],['Description',t.desc],['Montant',money(t.amt)],['Mode',t.mode],['Observation',t.obs]].map(([k,v])=>`<p><b>${k} :</b> ${esc(v)||'—'}</p>`).join(''))},
   page:e=>{ui.p+=+e.dataset.d;render()},
   close,csv,
+  install:()=>installApp(),
+  toggle:e=>toggle(e.dataset.k),
   menu:()=>document.body.classList.toggle('menu'),
   init:initForm,
   transfer:()=>form('tx',null,{type:'T',mode:'Banque'}),
@@ -442,7 +521,32 @@ function tip(e){
   t.textContent=d.dataset.tip;t.style.display='block';
   t.style.left=Math.min(e.clientX+10,innerWidth-t.offsetWidth-6)+'px';t.style.top=e.clientY+14+'px';
 }
+/* ===== Installation (PWA) ===== */
+const WEB=location.protocol.startsWith('http');
+let deferred=null;
+function standalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function installApp(){
+  if(deferred){
+    open('Installer MYBUDGET','<p>Ajoutez l’application à votre appareil : icône dédiée et ouverture hors ligne.</p><div class="acts"><button class="btn s" data-a="close">Plus tard</button><button class="btn" id="go">Installer</button></div>');
+    $('#go').onclick=async()=>{close();const p=deferred;deferred=null;p.prompt();const c=await p.userChoice;if(c.outcome!=='accepted')toast('Installation annulée.')};
+    return;
+  }
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
+  open('Installer MYBUDGET',`<p>${!WEB?'Un fichier ouvert directement ne peut pas être installé. Ouvrez MYBUDGET depuis son adresse https.':ios?'Sur iPhone ou iPad : bouton <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>.':'Ouvrez le menu du navigateur, puis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>. Si elle est déjà installée, lancez-la depuis son icône.'}</p>`);
+}
+function flag(k,v){pref[k]=v;try{localStorage.setItem(PREF,JSON.stringify(pref))}catch(e){}}
+/* Proposée au premier lancement, puis de nouveau après une désinstallation */
+addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferred=e;
+  if((!pref.asked||pref.installed)&&$('#ov').style.display!=='grid'){flag('asked',true);flag('installed',false);installApp()}
+});
+addEventListener('appinstalled',()=>{deferred=null;flag('installed',true);toast('Application installée.')});
 load();render();
+if(WEB){
+  document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest">');
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>toast('Mode hors ligne indisponible.',true));
+  if(/iPad|iPhone|iPod/.test(navigator.userAgent)&&!standalone()&&!pref.asked){flag('asked',true);installApp()}
+}
 </script>
 </body>
 </html>
